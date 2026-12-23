@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIN and LLPIN checker</title>
+<meta name="description" content="Paste a list of CINs and LLPINs. See what each one means, and exactly what is wrong with any that are not valid.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23864d94'/%3E%3Cpath d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header class="intro">
+    <h1>CIN and LLPIN checker</h1>
+    <p>Paste company and LLP numbers to see what each one means, and what is wrong with any that aren’t valid.</p>
+  </header>
+
+  <div class="workspace">
+    <form class="entry" id="form">
+      <label for="input">Your numbers, one per line</label>
+      <textarea id="input" rows="10" spellcheck="false" autocomplete="off" autocapitalize="characters" autocorrect="off"
+        placeholder="L17110MH1973PLC019786&#10;AAA-1234" aria-describedby="privacy"></textarea>
+      <p class="hint" id="empty-hint" role="alert" hidden>Paste at least one number first, or try the examples.</p>
+      <div class="entry-actions">
+        <button class="primary" type="submit">Check numbers</button>
+        <button class="quiet" type="button" id="example">Try examples</button>
+        <button class="quiet" type="button" id="clear" hidden>Clear</button>
+      </div>
+      <p class="fine" id="privacy">Checked in your browser. Your list is not sent anywhere.</p>
+    </form>
+
+    <section class="output" id="output" aria-label="Results" tabindex="-1">
+      <div class="guide" id="guide">
+        <h2>How to read a CIN</h2>
+        <p>Every company’s 21 characters spell out six facts.</p>
+        <ol class="anatomy">
+          <li><b>L</b><span>Listed</span><small>U means unlisted</small></li>
+          <li><b>17110</b><span>Industry</span><small>Activity code</small></li>
+          <li><b>MH</b><span>State</span><small>Maharashtra</small></li>
+          <li><b>1973</b><span>Year</span><small>Of incorporation</small></li>
+          <li><b>PLC</b><span>Type</span><small>Public limited</small></li>
+          <li><b>019786</b><span>Number</span><small>In the register</small></li>
+        </ol>
+        <div class="guide-llp">
+          <h2>And an LLPIN</h2>
+          <p><b>AAA-1234</b> Three letters and four digits, given out in order. It doesn’t say the state or the year.</p>
+        </div>
+      </div>
+
+      <div id="results" hidden>
+        <div class="bar">
+          <div class="filters" id="filters" role="group" aria-label="Show"></div>
+          <div class="exports">
+            <button class="quiet" type="button" id="copy">Copy table</button>
+            <button class="quiet" type="button" id="download">Download CSV</button>
+          </div>
+        </div>
+        <p class="sr" id="status" role="status"></p>
+        <table role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Number</th>
+              <th role="columnheader" scope="col">Result</th>
+              <th role="columnheader" scope="col">Kind</th>
+              <th role="columnheader" scope="col">Listing</th>
+              <th role="columnheader" scope="col">State</th>
+              <th role="columnheader" scope="col">Year</th>
+              <th role="columnheader" scope="col">Type</th>
+            </tr>
+          </thead>
+        </table>
+        <button class="more" type="button" id="more" hidden></button>
+        <p class="fine after">
+          Valid means the number is correctly formed. It doesn’t prove the company exists or is active.
+          The state and type are those on record when the CIN was issued.
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <p>Take-home project built for <a href="https://www.filesure.in/">FileSure</a>. Not an official FileSure or MCA page.</p>
+</footer>
+<noscript><p class="noscript">This checker needs JavaScript turned on.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
