@@ -1,4 +1,4 @@
-import { Copy, Wand2 } from "lucide-react";
+import { Copy } from "lucide-react";
 import type { Result } from "../types/identifier";
 import { CinAnatomy } from "./CinAnatomy";
 import { LlpinAnatomy } from "./LlpinAnatomy";
@@ -18,37 +18,10 @@ const SEGMENT_NAME: Record<string, string> = {
 
 const shorten = (text: string) => (text.length > 80 ? `${text.slice(0, 80)}…` : text);
 
-/** Shows what changed when a suggestion has the same length as what was typed. */
-function Suggestion({ from, to }: { from: string; to: string }) {
-  const same = from.length === to.length;
-  return (
-    <span className="font-mono font-medium break-all">
-      {[...to].map((c, i) =>
-        same && from[i] !== c ? <mark key={i} className="rounded-sm bg-ok-bg text-ok">{c}</mark> : c,
-      )}
-    </span>
-  );
-}
-
-export function ResultDetails({ result: r, onApply, onCopyResult }: { result: Result } & Pick<ResultActions, "onApply" | "onCopyResult">) {
+export function ResultDetails({ result: r, onCopyResult }: { result: Result } & Pick<ResultActions, "onCopyResult">) {
   const segments = r.segments.map((s) => ({ ...s, text: shorten(s.text) }));
   return (
     <div className="animate-reveal space-y-6">
-      {r.suggestions.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-md border border-line bg-surface p-4">
-          <div className="min-w-0 flex-1 basis-64">
-            <p className="text-[13px] text-muted">{r.suggestions.length > 1 ? "Found on this line" : "Did you mean"}</p>
-            <ul>
-              {r.suggestions.slice(0, 5).map((s, i) => <li key={i}><Suggestion from={r.identifier} to={s} /></li>)}
-              {r.suggestions.length > 5 && <li className="text-sm text-muted">and {r.suggestions.length - 5} more</li>}
-            </ul>
-          </div>
-          <Button icon={<Wand2 size={16} aria-hidden />} onClick={() => onApply(r)}>
-            {r.suggestions.length > 1 ? "Split into lines" : "Use this"}
-          </Button>
-        </div>
-      )}
-
       {r.issues.length > 0 && (
         <ul className="space-y-4">
           {r.issues.map((issue, i) => (

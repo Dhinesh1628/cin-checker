@@ -1,40 +1,59 @@
 import type { Result } from "../types/identifier";
 
-export function ResultsSummary({ results }: { results: Result[] }) {
-  const n = (test: (r: Result) => boolean) => results.filter(test).length;
-  const valid = n((r) => r.status === "valid");
-  const review = n((r) => r.status === "review");
-  const invalid = n((r) => r.status === "invalid");
+export const FILTERS = [
+  { key: "all", label: "Total", tone: "", test: () => true },
+  { key: "valid", label: "Valid", tone: "text-ok", test: (r: Result) => r.status === "valid" },
+  { key: "invalid", label: "Invalid", tone: "text-bad", test: (r: Result) => r.status === "invalid" },
+  { key: "review", label: "Needs review", tone: "text-warn", test: (r: Result) => r.status === "review" },
+  { key: "companies", label: "Companies", tone: "", test: (r: Result) => r.type === "CIN" },
+  { key: "llps", label: "LLPs", tone: "", test: (r: Result) => r.type === "LLPIN" },
+] as const;
 
-  const message =
-    invalid === results.length ? "None of these identifiers are valid. Open a row to see what is wrong with it."
-    : valid === results.length ? (results.length === 1 ? "This identifier is correctly formed." : `All ${results.length} identifiers are correctly formed.`)
-    : [
-        `${valid} of ${results.length} passed`,
-        invalid ? `${invalid} failed` : "",
-        review ? `${review} ${review === 1 ? "needs" : "need"} review` : "",
-      ].filter(Boolean).join(", ") + ".";
+export type FilterKey = (typeof FILTERS)[number]["key"];
 
-  const stats = [
-    { label: "Total", value: results.length },
-    { label: "Valid", value: valid, tone: valid ? "text-ok" : "" },
-    { label: "Invalid", value: invalid, tone: invalid ? "text-bad" : "" },
-    ...(review ? [{ label: "Needs review", value: review, tone: "text-warn" }] : []),
-    { label: "Companies", value: n((r) => r.type === "CIN") },
-    { label: "LLPs", value: n((r) => r.type === "LLPIN") },
-  ];
+function describe(results: Result[]): string {
+  const n = (status: Result["status"]) => results.filter((r) => r.status === status).length;
+  const [valid, review, invalid] = [n("valid"), n("review"), n("invalid")];
+  if (invalid === results.length) return results.length === 1 ? "This identifier is not valid." : "None of these identifiers are valid.";
+  if (valid === results.length) return results.length === 1 ? "This identifier is correctly formed." : `All ${results.length} identifiers are correctly formed.`;
+  return [
+    `${valid} of ${results.length} passed`,
+    invalid ? `${invalid} failed` : "",
+    review ? `${review} ${review === 1 ? "needs" : "need"} review` : "",
+  ].filter(Boolean).join(", ") + ".";
+}
 
+interface Props {
+  results: Result[];
+  filter: FilterKey;
+  onFilter: (key: FilterKey) => void;
+}
+
+/** The counts are also the filters, so each number appears once. */
+export function ResultsSummary({ results, filter, onFilter }: Props) {
+  const stats = FILTERS.map((f) => ({ ...f, value: results.filter(f.test).length })).filter((f) => f.key !== "review" || f.value > 0);
   return (
     <>
-      <p className="mt-1 text-muted" role="status">{message}</p>
-      <dl className="mt-6 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line md:flex">
-        {stats.map((s, i) => (
-          <div key={s.label} className={`flex-1 bg-surface px-4 py-3 md:px-5 md:py-4 ${stats.length === 5 && i > 2 ? "max-md:[&:last-child]:col-span-2" : ""}`}>
-            <dt className="text-[13px] leading-5 text-muted">{s.label}</dt>
-            <dd className={`mt-1 text-2xl leading-8 font-semibold tracking-tight tabular-nums ${s.tone ?? ""}`}>{s.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <p className="mt-1 text-muted" role="status">{describe(results)}</p>
+      <div role="group" aria-label="Filter results" className="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-t-lg border border-line bg-line lg:flex">
+        {stats.map((s, i) => {
+          const on = filter === s.key;
+          return (
+            <button
+              key={s.key}
+              type="button"
+              aria-pressed={on}
+              disabled={s.value === 0}
+              onClick={() => onFilter(on ? "all" : s.key)}
+              className={`relative flex-1 px-4 py-3 text-left -outline-offset-2 transition-colors duration-150 lg:px-6 ${on ? "bg-tint" : "bg-surface enabled:hover:bg-bg"} ${stats.length === 5 && i === 4 ? "max-lg:col-span-2" : ""}`}
+            >
+              <span className={`block text-[13px] leading-5 ${on ? "font-medium" : "text-muted"}`}>{s.label}</span>
+              <span className={`block text-2xl leading-8 font-semibold tracking-tight tabular-nums ${s.value ? s.tone : "text-muted"}`}>{s.value}</span>
+              {on && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-accent" aria-hidden />}
+            </button>
+          );
+        })}
+      </div>
     </>
   );
 }

@@ -31,10 +31,17 @@ export default function App() {
   /** Changes on each decode, so filters and open rows start fresh. */
   const [run, setRun] = useState(0);
   const jumpToResults = useRef(false);
+  /** The line just fixed. Its button is gone, so focus moves to that row instead of being lost. */
+  const fixedLine = useRef<number | null>(null);
 
   // Runs once the new results are on the page. Doing this right after setRun
   // would race with React drawing them.
   useEffect(() => {
+    if (fixedLine.current !== null) {
+      const row = document.querySelector<HTMLElement>(`[data-line="${fixedLine.current}"]`);
+      fixedLine.current = null;
+      (row ?? heading.current)?.focus({ preventScroll: row !== null });
+    }
     if (!jumpToResults.current) return;
     jumpToResults.current = false;
     heading.current?.focus({ preventScroll: true });
@@ -77,6 +84,7 @@ export default function App() {
   const apply = (r: Result) => {
     const next = checker.applySuggestion(r);
     if (next === null) return notify("That line has changed. Decode again first.");
+    fixedLine.current = r.line;
     void decode(next, false);
     notify(r.suggestions.length > 1 ? `Line ${r.line} split` : `Line ${r.line} updated`);
   };

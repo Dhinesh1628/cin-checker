@@ -2,18 +2,9 @@ import { useMemo, useState, type RefObject } from "react";
 import { Copy, Download, RefreshCw, Search } from "lucide-react";
 import type { Result } from "../types/identifier";
 import type { ResultActions } from "./ResultDetails";
-import { ResultsSummary } from "./ResultsSummary";
+import { FILTERS, ResultsSummary, type FilterKey } from "./ResultsSummary";
 import { ResultsTable } from "./ResultsTable";
 import { Button } from "./ui";
-
-const FILTERS = [
-  { key: "all", label: "All", test: () => true },
-  { key: "valid", label: "Valid", test: (r: Result) => r.status === "valid" },
-  { key: "invalid", label: "Invalid", test: (r: Result) => r.status === "invalid" },
-  { key: "review", label: "Needs review", test: (r: Result) => r.status === "review" },
-  { key: "companies", label: "Companies", test: (r: Result) => r.type === "CIN" },
-  { key: "llps", label: "LLPs", test: (r: Result) => r.type === "LLPIN" },
-] as const;
 
 const PAGE = 100;
 
@@ -27,7 +18,7 @@ interface Props extends ResultActions {
 }
 
 export function Results({ results, stale, headingRef, onRefresh, onCopyAll, onDownload, ...actions }: Props) {
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
+  const [filter, setFilter] = useState<FilterKey>("all");
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(PAGE);
 
@@ -43,36 +34,21 @@ export function Results({ results, stale, headingRef, onRefresh, onCopyAll, onDo
   return (
     <section className="wrap animate-reveal pt-12" aria-labelledby="results-title">
       <h2 id="results-title" ref={headingRef} tabIndex={-1} className="scroll-mt-4 text-2xl font-semibold tracking-tight outline-none">Results</h2>
-      <ResultsSummary results={results} />
-
       {stale && (
         <div className="animate-reveal mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-warn-bg py-2 pr-2 pl-4 text-sm text-warn">
           The list above has changed since these results.
           <Button icon={<RefreshCw size={16} aria-hidden />} onClick={onRefresh}>Decode again</Button>
         </div>
       )}
+      <ResultsSummary results={results} filter={filter} onFilter={(key) => { setFilter(key); setLimit(PAGE); }} />
 
-      <div className="mt-6 overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="overflow-clip rounded-b-lg border border-t-0 border-line bg-surface">
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-3 md:px-4">
-          <div role="group" aria-label="Filter results" className="flex flex-wrap gap-1">
-            {FILTERS.map((f) => {
-              const n = results.filter(f.test).length;
-              if (f.key === "review" && n === 0) return null;
-              return (
-                <button
-                  key={f.key}
-                  type="button"
-                  aria-pressed={filter === f.key}
-                  onClick={() => { setFilter(f.key); setLimit(PAGE); }}
-                  className={`min-h-11 rounded-md px-3 text-sm transition-colors duration-150 sm:min-h-9 ${filter === f.key ? "bg-tint font-medium text-ink" : "text-muted hover:text-ink"}`}
-                >
-                  {f.label} <span className="ml-0.5 tabular-nums">{n}</span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex w-full flex-wrap gap-2 xl:ml-auto xl:w-auto">
-            <label className="relative flex-1 basis-full sm:min-w-48 sm:basis-auto xl:flex-none">
+          <p className="text-sm text-muted tabular-nums max-md:hidden md:pl-2">
+            {narrowed ? `Showing ${shown.length} of ${results.length}` : `Showing all ${results.length}`}
+          </p>
+          <div className="flex flex-wrap gap-2 max-md:w-full md:ml-auto">
+            <label className="relative flex-1 basis-full sm:min-w-48 sm:basis-auto md:w-64 md:flex-none">
               <span className="sr-only">Search identifiers</span>
               <Search size={16} aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
               <input

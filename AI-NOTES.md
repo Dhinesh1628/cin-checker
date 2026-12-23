@@ -6,6 +6,7 @@ Written by Claude Code from the session itself. The unedited chat is the full re
 
 1. **First version.** The assignment brief was pasted in. Claude researched the format and built a plain JavaScript page, which was published to GitHub Pages.
 2. **Second version.** A detailed product spec replaced it: navy palette, React and TypeScript, a results dashboard, filters, a format guide and Vercel. The research and tricky cases carried over.
+3. **Interface pass.** Asked to improve the design as a senior UI/UX designer, Claude reviewed its own screens, then added live reading beside the input, turned the counts into the filters, and moved corrections into the rows.
 
 ## Research
 
@@ -32,3 +33,4 @@ Written by Claude Code from the session itself. The unedited chat is the full re
 | At 768px the format diagram made the page scroll sideways. | Measuring the page at each screen width | The diagram stacks below 1024px |
 | After decoding, the page did not reliably move to the results. | Measuring where the results heading ended up | It now scrolls after React has drawn the results |
 | The first contrast check reported dozens of failures that were not real. It measured colours halfway through the theme change. | The numbers made no sense next to the screenshots | Re-measured with transitions off: 308 text elements, none below 4.5:1 in either theme |
+| Using a correction from the keyboard sent focus back to the top of the page, because the button removed itself. | Pressing it with the keyboard and checking what had focus | Focus moves to the corrected row |

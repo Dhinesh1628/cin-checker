@@ -30,7 +30,7 @@ function checkDigits(key: CinKey, label: string, text: string, length: number): 
   return error(key, `${label} must be digits only.${hint}`, `${length} digits`, text);
 }
 
-function checkSegment(key: CinKey, text: string, thisYear: number): Issue | null {
+export function checkSegment(key: CinKey, text: string, thisYear: number): Issue | null {
   switch (key) {
     case "listing":
       return text === "L" || text === "U"

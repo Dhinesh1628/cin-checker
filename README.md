@@ -9,9 +9,10 @@ A take-home project made for FileSure. Not an official FileSure or MCA service.
 ## What it does
 
 - Checks up to 500 identifiers at once, one per line, with CINs and LLPINs mixed.
+- Reads the line you are on as you type, part by part. A half-typed number is not called an error.
 - Shows listing status, state, year, company type and registration number for each CIN.
 - Lists every problem with an invalid identifier: where it is, what was expected and what was received.
-- Offers a correction when exactly one is possible. It never changes the list by itself.
+- Offers a correction beside the problem when exactly one is possible. It never changes the list by itself.
 - Filters, searches, copies and exports to CSV.
 - Works by keyboard, on phones, and in light and dark appearance.
 - Runs entirely in the browser. Nothing you paste is sent anywhere.
@@ -74,7 +75,7 @@ npm test
 npm run build
 ```
 
-There are 82 tests, including 17 CINs of real companies found during research. To deploy, run `npx vercel --prod`. No environment variables are needed.
+There are 86 tests, including 17 CINs of real companies found during research. To deploy, run `npx vercel --prod`. No environment variables are needed.
 
 ## AI use
 
