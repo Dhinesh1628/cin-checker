@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --ink: #151922;
+  --muted: #5f697b;
+  --line: #e6e9ef;
+  --control: #8791a3;
+  --accent: #1b2b4b;
+  --accent-hover: #2a3f69;
+  --on-accent: #ffffff;
+  --tint: #eef1f7;
+  --ok: #1d6b45;
+  --ok-bg: #e9f5ee;
+  --warn: #85500a;
+  --warn-bg: #fdf3e0;
+  --bad: #ab2a20;
+  --bad-bg: #fcedeb;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0e1218;
+  --surface: #151a22;
+  --ink: #e9edf4;
+  --muted: #9aa5b6;
+  --line: #262d39;
+  --control: #667184;
+  --accent: #b4c8f2;
+  --accent-hover: #cddaf7;
+  --on-accent: #101a2e;
+  --tint: #1d2430;
+  --ok: #7fd0a3;
+  --ok-bg: #14291f;
+  --warn: #e9b766;
+  --warn-bg: #2d2313;
+  --bad: #f2968d;
+  --bad-bg: #331b1a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Mono", Menlo, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-tint: var(--tint);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+  --animate-reveal: reveal 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { @apply bg-bg font-sans text-[15px] leading-6 text-ink antialiased; }
+  button { @apply cursor-pointer disabled:cursor-not-allowed; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 1264px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  @media (min-width: 768px) { padding-inline: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

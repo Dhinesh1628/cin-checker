@@ -1,0 +1,125 @@
+import { useEffect, useRef, useState } from "react";
+import { About } from "./components/About";
+import { Footer } from "./components/Footer";
+import { FormatGuide } from "./components/FormatGuide";
+import { Hero } from "./components/Hero";
+import { IdentifierInput } from "./components/IdentifierInput";
+import { Navbar } from "./components/Navbar";
+import { Results } from "./components/Results";
+import { ToastMessage } from "./components/ToastMessage";
+import { useIdentifierChecker } from "./hooks/useIdentifierChecker";
+import { copyText, useToast } from "./hooks/useToast";
+import { downloadCsv, toText, toTsv } from "./lib/csvExporter";
+import type { Result } from "./types/identifier";
+
+/** Chosen to show each outcome: valid, registrar code, LLP, fixable, unknown state, needs review. */
+const SAMPLE = [
+  "L17110MH1973PLC019786",
+  "U72900KA2010PTC086596",
+  "L29191PN1960PLC020063",
+  "AAB-4321",
+  "L1711OMH1973PLC019786",
+  "L17110XX1973PLC01978",
+  "U74999DL2016ABC123456",
+].join("\n");
+
+export default function App() {
+  const checker = useIdentifierChecker();
+  const { toast, notify, dismiss } = useToast();
+  const input = useRef<HTMLTextAreaElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  /** Changes on each decode, so filters and open rows start fresh. */
+  const [run, setRun] = useState(0);
+  const jumpToResults = useRef(false);
+
+  // Runs once the new results are on the page. Doing this right after setRun
+  // would race with React drawing them.
+  useEffect(() => {
+    if (!jumpToResults.current) return;
+    jumpToResults.current = false;
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [run]);
+
+  const decode = async (text: string, jump = true) => {
+    if (!(await checker.decode(text))) {
+      input.current?.focus();
+      return;
+    }
+    jumpToResults.current = jump;
+    setRun((n) => n + 1);
+  };
+
+  const paste = async () => {
+    try {
+      const pasted = await navigator.clipboard.readText();
+      if (!pasted.trim()) return notify("Your clipboard has no text");
+      // Add to what is there rather than replace it.
+      const before = checker.text.trim() ? checker.text.replace(/\n?$/, "\n") : "";
+      checker.edit(before + pasted);
+      input.current?.focus();
+    } catch {
+      input.current?.focus();
+      notify("Your browser blocked this. Paste into the box instead.");
+    }
+  };
+
+  const clear = () => {
+    const before = checker.text;
+    checker.clear();
+    input.current?.focus();
+    if (before) notify("List cleared", { label: "Undo", run: () => checker.edit(before) });
+  };
+
+  const copy = async (text: string, done: string) =>
+    notify((await copyText(text)) ? done : "Your browser blocked copying");
+
+  const apply = (r: Result) => {
+    const next = checker.applySuggestion(r);
+    if (next === null) return notify("That line has changed. Decode again first.");
+    void decode(next, false);
+    notify(r.suggestions.length > 1 ? `Line ${r.line} split` : `Line ${r.line} updated`);
+  };
+
+  return (
+    <div id="top">
+      <a href="#identifiers" className="sr-only z-40 rounded-md bg-accent px-4 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to the checker</a>
+      <Navbar />
+      <main>
+        <Hero />
+        <IdentifierInput
+          text={checker.text}
+          results={checker.results}
+          stale={checker.stale}
+          problem={checker.problem}
+          busy={checker.busy}
+          inputRef={input}
+          onEdit={checker.edit}
+          onDecode={() => void decode(checker.text)}
+          onClear={clear}
+          onSample={() => { checker.edit(SAMPLE); void decode(SAMPLE); }}
+          onPaste={() => void paste()}
+          onKeepFirstBatch={() => void decode(checker.keepFirstBatch())}
+        />
+        {checker.results && (
+          <Results
+            key={run}
+            results={checker.results}
+            stale={checker.stale}
+            headingRef={heading}
+            onRefresh={() => void decode(checker.text)}
+            onCopyId={(r) => void copy(r.identifier, "Identifier copied")}
+            onCopyResult={(r) => void copy(toText(r), "Decoded result copied")}
+            onApply={apply}
+            onCopyAll={(shown) => void copy(toTsv(shown), `${shown.length} ${shown.length === 1 ? "result" : "results"} copied`)}
+            onDownload={(shown) => { downloadCsv(shown); notify("CSV downloaded"); }}
+          />
+        )}
+        <FormatGuide />
+        <About />
+      </main>
+      <Footer />
+      <ToastMessage toast={toast} onDismiss={dismiss} />
+    </div>
+  );
+}
