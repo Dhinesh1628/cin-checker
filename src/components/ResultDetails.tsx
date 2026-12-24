@@ -1,4 +1,5 @@
 import { Copy } from "lucide-react";
+import { CIN_LENGTH } from "../lib/cinValidator";
 import type { Result } from "../types/identifier";
 import { CinAnatomy } from "./CinAnatomy";
 import { LlpinAnatomy } from "./LlpinAnatomy";
@@ -20,6 +21,8 @@ const shorten = (text: string) => (text.length > 80 ? `${text.slice(0, 80)}…` 
 
 export function ResultDetails({ result: r, onCopyResult }: { result: Result } & Pick<ResultActions, "onCopyResult">) {
   const segments = r.segments.map((s) => ({ ...s, text: shorten(s.text) }));
+  // Positions only hold when the number is the right length.
+  const positions = r.segments.reduce((n, s) => n + s.text.length, 0) === CIN_LENGTH;
   return (
     <div className="animate-reveal space-y-6">
       {r.issues.length > 0 && (
@@ -37,7 +40,7 @@ export function ResultDetails({ result: r, onCopyResult }: { result: Result } & 
         </ul>
       )}
 
-      {r.type === "CIN" && <CinAnatomy segments={segments} />}
+      {r.type === "CIN" && <CinAnatomy segments={segments} positions={positions} />}
       {r.type === "LLPIN" && <LlpinAnatomy segments={segments} />}
 
       {(r.notes.length > 0 || r.duplicateOf !== null) && (

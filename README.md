@@ -53,7 +53,7 @@ Three letters and four digits, with an optional hyphen: `AAB-4321` or `AAB4321`.
    - **Needs review:** the format is right, but the company type is unknown, or a private company is marked as listed.
    - **Invalid:** at least one segment is wrong.
 
-## Code
+## Technology and structure
 
 React, TypeScript (strict), Vite, Tailwind CSS and Lucide icons. Tests use Vitest. Animation is plain CSS, so there is no animation library.
 
@@ -64,18 +64,34 @@ React, TypeScript (strict), Vite, Tailwind CSS and Lucide icons. Tests use Vites
 | `src/components` | The interface |
 | `tests` | Unit tests |
 
-## Run it
+## Install and run
 
 Needs Node 22.12 or later.
 
 ```
 npm install
 npm run dev
-npm test
-npm run build
 ```
 
-There are 91 tests, including 17 CINs of real companies found during research. To deploy, run `npx vercel --prod`. No environment variables are needed.
+## Tests
+
+```
+npm test
+npm run typecheck
+```
+
+There are 91 unit tests, including 17 CINs of real companies found during research. They cover each segment, wrong lengths, look-alike characters, mixed and duplicate lists, the batch limit and CSV safety.
+
+## Deployment
+
+Live on Vercel at https://cin-checker-umber.vercel.app. To deploy your own copy:
+
+```
+npm run build
+npx vercel --prod
+```
+
+No environment variables are needed.
 
 ## AI use
 
