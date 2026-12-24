@@ -3,7 +3,6 @@ import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { IconButton } from "./ui";
 
 const LINKS = [
-  { href: "#checker", label: "CIN Checker" },
   { href: "#guide", label: "Format Guide" },
   { href: "#about", label: "About" },
 ];
@@ -35,9 +34,9 @@ export function Navbar() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-surface">
+    <header className="night sticky top-0 z-20 border-b border-line">
       <nav className="wrap flex h-14 items-center gap-6" aria-label="Main">
-        <a href="#top" className="flex items-center gap-3 rounded-sm text-[15px]">
+        <a href="#top" className="flex min-h-11 items-center gap-3 rounded-sm text-base">
           <span className="font-semibold tracking-tight">FileSure</span>
           <span className="h-4 w-px bg-control" aria-hidden />
           <span className="text-muted">CIN Checker</span>

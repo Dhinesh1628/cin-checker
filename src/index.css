@@ -19,6 +19,7 @@
   --ok-bg: #e9f5ee;
   --warn: #85500a;
   --warn-bg: #fdf3e0;
+  --warn-fill: #d9962b;
   --bad: #ab2a20;
   --bad-bg: #fcedeb;
   color-scheme: light;
@@ -38,8 +39,32 @@
   --ok-bg: #14291f;
   --warn: #e9b766;
   --warn-bg: #2d2313;
+  --warn-fill: #e9b766;
   --bad: #f2968d;
   --bad-bg: #331b1a;
+  color-scheme: dark;
+}
+
+/* The header, live reading and footer. Midnight in both themes. */
+.night {
+  --bg: #0b1424;
+  --surface: #0b1424;
+  --ink: #f3f6fb;
+  --muted: #a0b0c9;
+  --line: #24334e;
+  --control: #6b80a6;
+  --accent: #9ebaf0;
+  --accent-hover: #c3d5f8;
+  --on-accent: #0b1424;
+  --tint: #18253e;
+  --ok: #7fd0a3;
+  --ok-bg: #12302a;
+  --warn: #f0bd6a;
+  --warn-bg: #33291a;
+  --bad: #ff9d93;
+  --bad-bg: #3a1f28;
+  background: var(--bg);
+  color: var(--ink);
   color-scheme: dark;
 }
 
@@ -60,13 +85,19 @@
   --color-ok-bg: var(--ok-bg);
   --color-warn: var(--warn);
   --color-warn-bg: var(--warn-bg);
+  --color-warn-fill: var(--warn-fill);
   --color-bad: var(--bad);
   --color-bad-bg: var(--bad-bg);
   --animate-reveal: reveal 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  --animate-rise: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
 @keyframes reveal {
   from { opacity: 0; transform: translateY(-4px); }
+}
+
+@keyframes rise {
+  from { opacity: 0.15; transform: translateY(10px); }
 }
 
 @layer base {
@@ -89,5 +120,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }

@@ -9,7 +9,7 @@ A take-home project made for FileSure. Not an official FileSure or MCA service.
 ## What it does
 
 - Checks up to 500 identifiers at once, one per line, with CINs and LLPINs mixed.
-- Reads the line you are on as you type, part by part. A half-typed number is not called an error.
+- Shows the line you are on in large type and decodes it as you type, part by part. A half-typed number is not called an error.
 - Shows listing status, state, year, company type and registration number for each CIN.
 - Lists every problem with an invalid identifier: where it is, what was expected and what was received.
 - Offers a correction beside the problem when exactly one is possible. It never changes the list by itself.

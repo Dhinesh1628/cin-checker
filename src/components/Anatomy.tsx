@@ -15,10 +15,10 @@ export function Anatomy({ segments }: { segments: Segment[] }) {
       {segments.map((s) => (
         <li key={s.key} className="max-lg:grid max-lg:grid-cols-[104px_1fr] max-lg:items-center max-lg:gap-x-3 max-lg:py-3">
           <div className="min-w-0">
-            <span className={`block font-mono text-xl leading-7 font-medium md:text-2xl ${TEXT[s.status]} ${s.key === "whole" ? "text-base break-all md:text-base" : ""}`}>
+            <span className={`block font-mono text-xl leading-7 md:text-2xl lg:text-[30px] lg:leading-9 ${TEXT[s.status]} ${s.key === "whole" ? "text-base break-all md:text-base" : ""}`}>
               {s.text || <span className="text-base">missing</span>}
             </span>
-            <span className={`mt-1.5 block h-[3px] rounded-full ${BAR[s.status]} ${s.status === "ok" ? "opacity-80" : ""}`} aria-hidden />
+            <span className={`mt-1.5 block h-[3px] ${BAR[s.status]} ${s.status === "ok" ? "opacity-80" : ""}`} aria-hidden />
           </div>
           <div className="text-[13px] leading-5 lg:mt-3">
             <span className="block text-muted">{s.label}</span>

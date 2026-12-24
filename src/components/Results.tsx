@@ -32,8 +32,8 @@ export function Results({ results, stale, headingRef, onRefresh, onCopyAll, onDo
   const narrowed = shown.length !== results.length;
 
   return (
-    <section className="wrap animate-reveal pt-12" aria-labelledby="results-title">
-      <h2 id="results-title" ref={headingRef} tabIndex={-1} className="scroll-mt-4 text-2xl font-semibold tracking-tight outline-none">Results</h2>
+    <section className="wrap animate-reveal pt-16" aria-labelledby="results-title">
+      <h2 id="results-title" ref={headingRef} tabIndex={-1} className="scroll-mt-4 text-[28px] leading-9 font-medium tracking-[-0.03em] outline-none md:text-[40px] md:leading-[1.15]">Results</h2>
       {stale && (
         <div className="animate-reveal mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-warn-bg py-2 pr-2 pl-4 text-sm text-warn">
           The list above has changed since these results.

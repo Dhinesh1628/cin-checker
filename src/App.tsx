@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { About } from "./components/About";
 import { Footer } from "./components/Footer";
 import { FormatGuide } from "./components/FormatGuide";
 import { Hero } from "./components/Hero";
 import { IdentifierInput } from "./components/IdentifierInput";
 import { Navbar } from "./components/Navbar";
+import { Readout } from "./components/Readout";
 import { Results } from "./components/Results";
 import { ToastMessage } from "./components/ToastMessage";
 import { useIdentifierChecker } from "./hooks/useIdentifierChecker";
 import { copyText, useToast } from "./hooks/useToast";
+import { splitLines } from "./lib/identifierParser";
 import { downloadCsv, toText, toTsv } from "./lib/csvExporter";
 import type { Result } from "./types/identifier";
 
@@ -31,6 +33,10 @@ export default function App() {
   /** Changes on each decode, so filters and open rows start fresh. */
   const [run, setRun] = useState(0);
   const jumpToResults = useRef(false);
+  /** The line the cursor is on is the one read out in the header. */
+  const [caret, setCaret] = useState(0);
+  const lines = useMemo(() => splitLines(checker.text), [checker.text]);
+  const active = Math.min(splitLines(checker.text.slice(0, caret)).length, lines.length);
   /** The line just fixed. Its button is gone, so focus moves to that row instead of being lost. */
   const fixedLine = useRef<number | null>(null);
 
@@ -48,9 +54,15 @@ export default function App() {
     heading.current?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [run]);
 
+  // Instant, because a smooth scroll still running would undo the next jump to the results.
+  const focusInput = () => {
+    input.current?.focus({ preventScroll: true });
+    input.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  };
+
   const decode = async (text: string, jump = true) => {
     if (!(await checker.decode(text))) {
-      input.current?.focus();
+      focusInput();
       return;
     }
     jumpToResults.current = jump;
@@ -64,9 +76,9 @@ export default function App() {
       // Add to what is there rather than replace it.
       const before = checker.text.trim() ? checker.text.replace(/\n?$/, "\n") : "";
       checker.edit(before + pasted);
-      input.current?.focus();
+      focusInput();
     } catch {
-      input.current?.focus();
+      focusInput();
       notify("Your browser blocked this. Paste into the box instead.");
     }
   };
@@ -74,7 +86,7 @@ export default function App() {
   const clear = () => {
     const before = checker.text;
     checker.clear();
-    input.current?.focus();
+    focusInput();
     if (before) notify("List cleared", { label: "Undo", run: () => checker.edit(before) });
   };
 
@@ -94,9 +106,13 @@ export default function App() {
       <a href="#identifiers" className="sr-only z-40 rounded-md bg-accent px-4 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to the checker</a>
       <Navbar />
       <main>
-        <Hero />
+        <Hero>
+          <Readout line={lines[active - 1] ?? ""} lineNumber={active} />
+        </Hero>
         <IdentifierInput
           text={checker.text}
+          activeLine={active}
+          onCaret={setCaret}
           results={checker.results}
           stale={checker.stale}
           problem={checker.problem}

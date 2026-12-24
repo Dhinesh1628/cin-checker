@@ -7,9 +7,9 @@ const SOURCES = [
 
 export function About() {
   return (
-    <section id="about" className="wrap pt-20 md:pt-24" aria-labelledby="about-title">
-      <h2 id="about-title" className="text-2xl font-semibold tracking-tight">About this checker</h2>
-      <div className="mt-4 grid gap-8 lg:grid-cols-2 lg:gap-16">
+    <section id="about" className="wrap -scroll-mt-12 pt-24 md:-scroll-mt-20 md:pt-32" aria-labelledby="about-title">
+      <h2 id="about-title" className="text-[28px] leading-9 font-medium tracking-[-0.03em] md:text-[40px] md:leading-[1.15]">About this checker</h2>
+      <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-16">
         <div className="max-w-[62ch] space-y-4 text-muted">
           <p>
             Some CIN codes name a registrar office instead of a state. PN is Pune and TZ is Coimbatore, for example. Newer codes
