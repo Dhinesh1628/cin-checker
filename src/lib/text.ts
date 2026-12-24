@@ -25,7 +25,7 @@ export function describeForeign(text: string, allowed = /[A-Z0-9]/): string | nu
 
 /** Removes separators people add for readability. Used for suggestions only. */
 export const stripSeparators = (text: string): string =>
-  text.normalize("NFKC").replace(/[\s\u200B-\u200F\u2060\uFEFF\u00AD\u2010-\u2015\u2212\-./_]/g, "");
+  text.normalize("NFKC").replace(/[\s\u200B-\u200F\u2060\uFEFF\u00AD\u2010-\u2015\u2212\-./_,;:"'“”‘’()[\]|]/g, "");
 
 const DIGIT_FOR: Readonly<Record<string, string>> = { O: "0", Q: "0", D: "0", I: "1", L: "1", Z: "2", S: "5", G: "6", B: "8" };
 const LETTERS_FOR: Readonly<Record<string, string>> = { "0": "OD", "1": "IL", "2": "Z", "4": "A", "5": "S", "6": "G", "7": "T", "8": "B" };

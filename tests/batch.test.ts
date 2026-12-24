@@ -82,3 +82,28 @@ describe("CSV export", () => {
     expect(toCsv(await batch('=HYPERLINK("http://x","y")'))).toContain('"\'=HYPERLINK(""HTTP://X"",""Y"")"');
   });
 });
+
+describe("lines with extra text", () => {
+  const CIN = "L17110MH1973PLC019786";
+  const fix = (line: string) => checkIdentifier(line, 2026).suggestions;
+
+  it("keeps an LLPIN written without its hyphen", () => {
+    expect(fix(`${CIN}\tAAB4321`)).toEqual([CIN, "AAB4321"]);
+    expect(fix("LLPIN: AAB4321")).toEqual(["AAB4321"]);
+  });
+  it("offers nothing when a fix would throw away a mistyped identifier", () => {
+    expect(fix(`${CIN} U72900KA2010PTC08659`)).toEqual([]);
+    expect(fix(`${CIN} AAB-432I`)).toEqual([]);
+  });
+  it("still ignores ordinary words", () => {
+    expect(fix(`${CIN} (Active)`)).toEqual([CIN]);
+  });
+  it("sees through quotes and commas", () => {
+    expect(fix(`"${CIN}"`)).toEqual([CIN]);
+    expect(fix("AAB-4321,")).toEqual(["AAB-4321"]);
+    expect(checkIdentifier(`"${CIN}"`, 2026).issues).toHaveLength(1);
+  });
+  it("reads a half-finished CIN as a CIN", () => {
+    expect(checkIdentifier("L17110", 2026).type).toBe("CIN");
+  });
+});

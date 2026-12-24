@@ -10,7 +10,7 @@ import { Results } from "./components/Results";
 import { ToastMessage } from "./components/ToastMessage";
 import { useIdentifierChecker } from "./hooks/useIdentifierChecker";
 import { copyText, useToast } from "./hooks/useToast";
-import { splitLines } from "./lib/identifierParser";
+import { normalise, splitLines } from "./lib/identifierParser";
 import { downloadCsv, toText, toTsv } from "./lib/csvExporter";
 import type { Result } from "./types/identifier";
 
@@ -36,7 +36,10 @@ export default function App() {
   /** The line the cursor is on is the one read out in the header. */
   const [caret, setCaret] = useState(0);
   const lines = useMemo(() => splitLines(checker.text), [checker.text]);
-  const active = Math.min(splitLines(checker.text.slice(0, caret)).length, lines.length);
+  const cursorLine = Math.min(splitLines(checker.text.slice(0, caret)).length, lines.length);
+  // On a blank line, keep showing the last number above it.
+  const above = lines.slice(0, cursorLine).findLastIndex((line) => normalise(line) !== "") + 1;
+  const active = above || cursorLine;
   /** The line just fixed. Its button is gone, so focus moves to that row instead of being lost. */
   const fixedLine = useRef<number | null>(null);
 
@@ -76,6 +79,7 @@ export default function App() {
       // Add to what is there rather than replace it.
       const before = checker.text.trim() ? checker.text.replace(/\n?$/, "\n") : "";
       checker.edit(before + pasted);
+      setCaret(before.length + pasted.length);
       focusInput();
     } catch {
       focusInput();
@@ -85,9 +89,11 @@ export default function App() {
 
   const clear = () => {
     const before = checker.text;
+    const hadResults = checker.results !== null;
     checker.clear();
+    setCaret(0);
     focusInput();
-    if (before) notify("List cleared", { label: "Undo", run: () => checker.edit(before) });
+    if (before) notify("List cleared", { label: "Undo", run: () => { checker.edit(before); if (hadResults) void decode(before, false); } });
   };
 
   const copy = async (text: string, done: string) =>
@@ -118,7 +124,11 @@ export default function App() {
           problem={checker.problem}
           busy={checker.busy}
           inputRef={input}
-          onEdit={checker.edit}
+          onEdit={(text) => {
+            checker.edit(text);
+            // Undo would replace what is being typed now.
+            if (toast?.action) dismiss();
+          }}
           onDecode={() => void decode(checker.text)}
           onClear={clear}
           onSample={() => { checker.edit(SAMPLE); void decode(SAMPLE); }}

@@ -46,7 +46,7 @@ export function Readout({ line, lineNumber }: { line: string; lineNumber: number
   const whole = reading.segments[0]?.key === "whole" || total > MAX_UNITS;
   // Problems with the whole number, such as its length, belong to no single part.
   const general = result?.issues.filter((i) => i.segment === "whole") ?? [];
-  const brief = summary(reading.segments);
+  const brief = general[0] ? { text: general[0].message, tone: "text-bad" } : summary(reading.segments);
 
   return (
     <section aria-label="Live reading" className="@container">
@@ -55,16 +55,16 @@ export function Readout({ line, lineNumber }: { line: string; lineNumber: number
         {!isExample && (result
           ? <StatusBadge status={result.status} />
           : reading.kind === "typing" && <span className="tabular-nums">{reading.typed} of {reading.total} characters</span>)}
-        {!whole && general.map((i) => <span key={i.message} className="text-bad">{i.message}</span>)}
+        {!whole && general.map((i) => <span key={i.message} className="text-bad max-lg:hidden">{i.message}</span>)}
       </div>
 
-      <div className="mt-2 min-h-[92px] lg:mt-3 relative lg:min-h-[204px]">
+      <div className="mt-2 min-h-[96px] lg:mt-3 relative lg:min-h-[208px]">
         {whole ? (
           <>
             <p className="truncate font-mono text-2xl leading-10 lg:text-5xl lg:leading-[1.4]">{result?.identifier.slice(0, 80)}</p>
             <div className="mt-2 max-w-[80ch] text-sm">
-              {general.map((i) => <p key={i.message} className="text-bad">{i.message}</p>)}
-              {result?.type === "UNKNOWN" && result.notes.map((n) => <p key={n} className="mt-1 text-muted">{n}</p>)}
+              {general.map((i) => <p key={i.message} className={`text-bad ${result?.notes.length ? "max-lg:hidden" : ""}`}>{i.message}</p>)}
+              {result?.type === "UNKNOWN" && result.notes.map((n) => <p key={n} className="text-muted lg:mt-1">{n}</p>)}
             </div>
           </>
         ) : (

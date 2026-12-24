@@ -38,3 +38,7 @@ Written by Claude Code from the session itself. The unedited chat is the full re
 | "CIN Checker" appeared twice side by side, as the product name and as a menu link. | The user noticed it | The link was removed. The product name leads back to the checker |
 | In the large live reading, the input card jumped by up to 27px as some numbers were completed. | Measuring the header height for 14 different inputs | On laptop screens the header now reserves the space |
 | Clicking "Try sample data" right after "Clear all" could leave the page away from the results. An earlier smooth scroll was still running. | An odd reading in a scripted check, then repeating it with short and long pauses | Returning to the input is now instant |
+| On a line with a CIN and `AAB4321`, the suggested fix dropped the second number without saying so. | Running about 55 awkward inputs and reading each answer | Both are kept. If the rest of the line looks like a mistyped identifier, no fix is offered |
+| At 320px the right edge of the input box was cut off. The page width check missed it, because the card hides what overflows. | Measuring each element instead of the page | The card can now shrink |
+| Undo after "Clear all" replaced anything typed since, and did not bring the results back. | A scripted check that typed before pressing Undo | Typing removes the Undo offer, and Undo restores the results |
+| The README asked for Node 20, but the tests need 22.12. | Reading the requirements of the installed packages | Corrected |

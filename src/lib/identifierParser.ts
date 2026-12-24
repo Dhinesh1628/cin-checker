@@ -26,18 +26,24 @@ function nameOtherId(text: string): string | null {
 }
 
 const CIN_IN_TEXT = /(?<![A-Z0-9])[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}(?![A-Z0-9])/g;
-const LLPIN_IN_TEXT = /(?<![A-Z0-9])[A-Z]{3}-[0-9]{4}(?![A-Z0-9-])/g;
+const LLPIN_IN_TEXT = /(?<![A-Z0-9])[A-Z]{3}-?[0-9]{4}(?![A-Z0-9-])/g;
 
-/** Finds identifiers inside a longer line, such as a row copied from a spreadsheet. */
-function findInside(line: string): string[] | null {
+/**
+ * Finds identifiers inside a longer line, such as a row copied from a spreadsheet.
+ * "lost" is true when the rest of the line holds something like a mistyped
+ * identifier, which a suggestion would silently throw away.
+ */
+function findInside(line: string): { found: string[]; lost: boolean } | null {
   const found = [...line.matchAll(CIN_IN_TEXT), ...line.matchAll(LLPIN_IN_TEXT)]
     .sort((a, b) => a.index - b.index)
     .map((m) => m[0]);
   if (found.length === 0) return null;
-  const rest = line.replace(CIN_IN_TEXT, " ").replace(LLPIN_IN_TEXT, " ").replace(/[^A-Z0-9]/g, "");
+  const words = line.replace(CIN_IN_TEXT, " ").replace(LLPIN_IN_TEXT, " ");
+  const rest = words.replace(/[^A-Z0-9]/g, "");
   // Only stray digits left over: they may belong to the number, so do not call them "other text".
   if (found.length === 1 && !/[A-Z]/.test(rest)) return null;
-  return found;
+  const lost = words.split(/[^A-Z0-9-]+/).some((w) => w.length >= 6 && /[A-Z]/.test(w) && /[0-9]/.test(w));
+  return { found, lost };
 }
 
 /** Several CINs run together, as happens when line breaks are lost. */
@@ -74,7 +80,11 @@ export function checkIdentifier(line: string, thisYear: number = new Date().getF
   if (joined) return unknown(text, "Several CINs are joined together. Put each one on its own line.", joined);
   const inside = findInside(text);
   if (inside) {
-    return unknown(text, "This line has more than one identifier, or other text around it. Put each identifier on its own line.", inside);
+    return unknown(
+      text,
+      "This line has more than one identifier, or other text around it. Put each identifier on its own line.",
+      inside.lost ? [] : inside.found,
+    );
   }
 
   const bare = upper(stripSeparators(text));
@@ -83,7 +93,7 @@ export function checkIdentifier(line: string, thisYear: number = new Date().getF
 
   const digits = (bare.match(/[0-9]/g) ?? []).length;
   const looksLikeCin =
-    /^[LU][0-9]{4}/.test(bare) && bare.length <= 27 && !/^[LU][0-9]{4,}$/.test(bare) ||
+    /^[LU][0-9]{4}/.test(bare) && bare.length <= 27 && !/^[LU][0-9]{4}$/.test(bare) ||
     (bare.length >= 15 && bare.length <= 27 && digits >= 8 && /[A-Z]/.test(bare)) ||
     suggestCin(text, thisYear).length > 0;
   if (looksLikeCin) return validateCin(text, thisYear);

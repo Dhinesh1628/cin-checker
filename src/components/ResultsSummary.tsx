@@ -60,7 +60,7 @@ export function ResultsSummary({ results, filter, onFilter }: Props) {
               aria-pressed={on}
               disabled={s.value === 0}
               onClick={() => onFilter(on ? "all" : s.key)}
-              className={`relative flex-1 px-4 py-3 text-left lg:py-4 -outline-offset-2 transition-colors duration-150 lg:px-6 ${on ? "bg-tint" : "bg-surface enabled:hover:bg-bg"} ${stats.length === 5 && i === 4 ? "max-lg:col-span-2" : ""}`}
+              className={`relative flex-1 px-3 py-3 text-left sm:px-4 lg:py-4 -outline-offset-2 transition-colors duration-150 lg:px-6 ${on ? "bg-tint" : "bg-surface enabled:hover:bg-bg"} ${stats.length === 5 && i === 4 ? "max-lg:col-span-2" : ""}`}
             >
               <span className={`block text-[13px] leading-5 ${on ? "font-medium" : "text-muted"}`}>{s.label}</span>
               <span className={`block text-[28px] leading-9 font-medium tracking-tight tabular-nums lg:text-4xl lg:leading-[44px] ${s.value ? s.tone : "text-muted"}`}>{s.value}</span>

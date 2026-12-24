@@ -52,7 +52,7 @@ export function IdentifierInput(p: Props) {
 
   return (
     <section id="checker" className="wrap relative -mt-10 lg:-mt-12" aria-labelledby="checker-title">
-      <div className="grid overflow-clip rounded-lg border border-line bg-surface shadow-[0_1px_2px_rgb(11_20_36/0.06),0_24px_48px_-24px_rgb(11_20_36/0.28)] lg:grid-cols-[minmax(0,1fr)_336px]">
+      <div className="grid grid-cols-1 overflow-clip rounded-lg border border-line bg-surface shadow-[0_1px_2px_rgb(11_20_36/0.06),0_24px_48px_-24px_rgb(11_20_36/0.28)] lg:grid-cols-[minmax(0,1fr)_336px]">
         <div className="flex min-w-0 flex-col">
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 pt-4 pb-3 md:px-6">
             <div className="flex-1 basis-72">

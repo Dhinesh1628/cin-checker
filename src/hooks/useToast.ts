@@ -10,12 +10,13 @@ export type Notify = (text: string, action?: Toast["action"]) => void;
 
 export function useToast() {
   const [toast, setToast] = useState<Toast | null>(null);
+  const lastId = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const dismiss = useCallback(() => setToast(null), []);
   const notify = useCallback<Notify>((text, action) => {
     clearTimeout(timer.current);
-    setToast({ id: Date.now(), text, action });
+    setToast({ id: ++lastId.current, text, action });
     // Longer when there is something to press.
     timer.current = setTimeout(() => setToast(null), action ? 8000 : 2600);
   }, []);

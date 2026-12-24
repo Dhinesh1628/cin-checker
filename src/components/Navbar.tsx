@@ -35,8 +35,8 @@ export function Navbar() {
 
   return (
     <header className="night sticky top-0 z-20 border-b border-line">
-      <nav className="wrap flex h-14 items-center gap-6" aria-label="Main">
-        <a href="#top" className="flex min-h-11 items-center gap-3 rounded-sm text-base">
+      <nav className="wrap flex h-14 items-center gap-2 sm:gap-6" aria-label="Main">
+        <a href="#top" className="flex min-h-11 items-center gap-2 rounded-sm text-[15px] whitespace-nowrap sm:gap-3 sm:text-base">
           <span className="font-semibold tracking-tight">FileSure</span>
           <span className="h-4 w-px bg-control" aria-hidden />
           <span className="text-muted">CIN Checker</span>

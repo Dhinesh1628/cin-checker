@@ -17,11 +17,11 @@ function Identifier({ r }: { r: Result }) {
   const text = r.segments.map((s) => s.text).join("");
   if (text !== r.identifier.replace(/-/g, "") || r.type === "UNKNOWN") {
     const short = r.identifier.length > 48 ? `${r.identifier.slice(0, 48)}…` : r.identifier;
-    return <span className={`font-mono font-medium break-all ${r.status === "invalid" ? TONE.error : ""}`}>{short}</span>;
+    return <span className={`font-mono font-medium break-all max-[359px]:text-[13px] ${r.status === "invalid" ? TONE.error : ""}`}>{short}</span>;
   }
   const hyphen = r.type === "LLPIN" && r.identifier.includes("-");
   return (
-    <span className="font-mono font-medium break-all">
+    <span className="font-mono font-medium break-all max-[359px]:text-[13px]">
       {r.segments.map((s, i) => (
         <Fragment key={s.key}>
           {hyphen && i === 1 && "-"}

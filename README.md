@@ -66,7 +66,7 @@ React, TypeScript (strict), Vite, Tailwind CSS and Lucide icons. Tests use Vites
 
 ## Run it
 
-Needs Node 20 or later.
+Needs Node 22.12 or later.
 
 ```
 npm install
@@ -75,7 +75,7 @@ npm test
 npm run build
 ```
 
-There are 86 tests, including 17 CINs of real companies found during research. To deploy, run `npx vercel --prod`. No environment variables are needed.
+There are 91 tests, including 17 CINs of real companies found during research. To deploy, run `npx vercel --prod`. No environment variables are needed.
 
 ## AI use
 
