@@ -58,7 +58,7 @@ export function Readout({ line, lineNumber }: { line: string; lineNumber: number
         {!whole && general.map((i) => <span key={i.message} className="text-bad max-lg:hidden">{i.message}</span>)}
       </div>
 
-      <div className="mt-2 min-h-[96px] lg:mt-3 relative lg:min-h-[208px]">
+      <div className="mt-2 min-h-[96px] max-[359px]:min-h-[112px] md:min-h-[104px] lg:mt-3 relative lg:min-h-[208px]">
         {whole ? (
           <>
             <p className="truncate font-mono text-2xl leading-10 lg:text-5xl lg:leading-[1.4]">{result?.identifier.slice(0, 80)}</p>
